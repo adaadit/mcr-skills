@@ -1,6 +1,6 @@
 // Bedah konten referensi (Kreatif Lab > Bedah Konten): menonton video lengkap dengan suaranya, semuanya di runner GitHub.
 //   gambar : 8 potongan merata (ffmpeg)            suara : transkrip Whisper + kenyaringan, jeda, kecepatan bicara (ffmpeg)
-//   AI     : GitHub Copilot CLI membaca potongan gambar + transkrip + statistik suara lalu mengisi kolom bedah
+//   AI     : model terbuka di runner (llama.cpp + Qwen2.5-VL) membaca potongan gambar + transkrip + statistik suara lalu mengisi kolom bedah
 // payload {media:{url}|{link}, prompt}  prompt = instruksi bedah dari MCR (bentuk JSON yang diminta MCR)
 // hasil {out, mode, src, model, suara}
 import fs from "node:fs";

@@ -1,5 +1,6 @@
 // Pintu masuk workflow mcr-task.yml: ambil tugas dari MCR, jalankan skill yang sesuai, kirim hasilnya kembali.
 import { call, log } from "../lib/mcr.mjs";
+import { stop } from "../lib/ai.mjs";
 import bedah from "./bedah.mjs";
 import suara from "./suara.mjs";
 import analisa from "./analisa.mjs";
@@ -21,4 +22,6 @@ try {
   const err = String(e?.message || e).slice(0, 400);
   try { await call("done", { ok: false, err }); } catch (e2) { console.error("Gagal melapor ke MCR:", e2.message); }
   process.exitCode = 1;
+} finally {
+  stop();
 }

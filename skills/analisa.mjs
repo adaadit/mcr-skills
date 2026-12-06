@@ -1,4 +1,4 @@
-// Analisis bebas gambar, video, dan suara dengan satu pertanyaan atau instruksi (GitHub Copilot + Whisper, tanpa kunci API lain).
+// Analisis bebas gambar, video, dan suara dengan satu pertanyaan atau instruksi (model terbuka di runner + Whisper, tanpa API).
 // payload {media:[{url}|{link}], question, json?:true}
 // hasil {answer (teks) atau data (JSON), model}
 import { ask, jsonOf } from "../lib/ai.mjs";
