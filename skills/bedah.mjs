@@ -34,6 +34,8 @@ export default async function bedah(p) {
   const r = await ask({ text, images: shots, json: true });
   const out = jsonOf(r.text);
   if (tr && tr.teks) out.transkrip = tr.teks;
+  // model kecil kadang menulis "tidak ada risiko ..." sebagai risiko: buang
+  if (Array.isArray(out.risiko)) out.risiko = out.risiko.filter((x) => !/^(konten ini |video ini |iklan ini )?(tidak|belum) /i.test(String(x).trim()));
   if (!still && !(Number(out.durasi) > 0)) out.durasi = Math.round(info.dur);
   fs.rmSync(file, { force: true });
   return {
