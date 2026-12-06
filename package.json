@@ -1,0 +1,13 @@
+{
+  "name": "mcr-skills",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Skill GitHub Actions untuk Marketers Control Room: bedah video dengan suara, transkrip dan analisis suara, analisis gambar/video, membuat gambar, dan membuat video bersuara.",
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "task": "node skills/task.mjs",
+    "build": "node skills/build.mjs",
+    "check": "node --check lib/mcr.mjs && node --check lib/ai.mjs && node --check lib/media.mjs && node --check lib/tts.mjs && node --check skills/task.mjs && node --check skills/build.mjs && node --check skills/bedah.mjs && node --check skills/suara.mjs && node --check skills/analisa.mjs && node --check skills/gambar.mjs"
+  }
+}
