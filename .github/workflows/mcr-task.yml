@@ -1,0 +1,65 @@
+# Dibuat oleh Marketers Control Room (Koneksi API > GitHub). Dijalankan MCR untuk tugas AI: bedah, suara, analisa, gambar.
+# Repo harus berisi skill MCR (scripts/setup.sh dan skills/task.mjs, seperti repo mcr-skills). AI memakai GitHub Models (gratis, GITHUB_TOKEN).
+# Variabel repo opsional: GH_MODEL (bawaan openai/gpt-4.1), WHISPER_MODEL (small), IMAGE_MODEL (stabilityai/sd-turbo), PIPER_VOICE (id_ID-news_tts-medium).
+name: MCR tugas
+run-name: MCR ${{ inputs.task }} ${{ inputs.job }}
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: Jenis tugas (bedah, suara, analisa, gambar)
+        required: true
+      job:
+        description: ID tugas dari MCR
+        required: true
+      token:
+        description: Token sekali pakai dari MCR
+        required: true
+      api:
+        description: Alamat API MCR
+        required: true
+permissions:
+  contents: read
+  models: read
+concurrency:
+  group: mcr-${{ inputs.job }}
+jobs:
+  task:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      MCR_API: ${{ inputs.api }}
+      MCR_JOB: ${{ inputs.job }}
+      MCR_TOKEN: ${{ inputs.token }}
+      MCR_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      GITHUB_TOKEN: ${{ github.token }}
+      GH_MODEL: ${{ vars.GH_MODEL }}
+      WHISPER_MODEL: ${{ vars.WHISPER_MODEL }}
+      IMAGE_MODEL: ${{ vars.IMAGE_MODEL }}
+      PIPER_VOICE: ${{ vars.PIPER_VOICE }}
+    steps:
+      - name: Sembunyikan token MCR di log
+        run: echo "::add-mask::$MCR_TOKEN"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Cache model Whisper, Piper, dan gambar
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/piper
+          key: mcr-model-${{ inputs.task }}-v1
+          restore-keys: mcr-model-
+      - name: Pasang alat
+        run: bash scripts/setup.sh ${{ inputs.task == 'gambar' && 'gambar' || '' }}
+      - name: Kerjakan tugas
+        run: node skills/task.mjs
+      - name: Laporkan gagal ke MCR
+        if: failure()
+        run: |
+          jq -n --arg job "$MCR_JOB" --arg token "$MCR_TOKEN" --arg run "$MCR_RUN" '{action:"done",ok:false,job:$job,token:$token,run:$run,err:"Tugas gagal di GitHub Actions. Buka log run untuk detailnya."}' \
+            | curl -sS -X POST "$MCR_API" -H "Content-Type: application/json" --data-binary @- || true
