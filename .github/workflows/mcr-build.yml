@@ -1,0 +1,77 @@
+# Dibuat oleh Marketers Control Room (Koneksi API > GitHub). Dijalankan dari AI Studio > Hasil > Build di repo.
+# Perintah build membaca data proyek dari file JSON di $MCR_PAYLOAD dan wajib menulis video MP4 ke $MCR_OUTPUT.
+# Kunci Muse AI tersedia di $MUSE_API_KEY (secret repo, dikirim dari Koneksi API), URL dan model di $MUSE_BASE_URL dan $MUSE_MODEL.
+name: MCR build video
+run-name: MCR ${{ inputs.job }}
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: ID build dari MCR
+        required: true
+      token:
+        description: Token sekali pakai dari MCR
+        required: true
+      api:
+        description: Alamat API build MCR
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: mcr-${{ inputs.job }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MCR_API: ${{ inputs.api }}
+      MCR_JOB: ${{ inputs.job }}
+      MCR_TOKEN: ${{ inputs.token }}
+      MCR_PAYLOAD: ${{ github.workspace }}/.mcr/payload.json
+      MCR_OUTPUT: ${{ github.workspace }}/.mcr/output.mp4
+      MCR_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      MUSE_API_KEY: ${{ secrets.MUSE_API_KEY }}
+    steps:
+      - name: Sembunyikan token MCR di log
+        run: echo "::add-mask::$MCR_TOKEN"
+      - uses: actions/checkout@v4
+      - name: Cache model suara dan AI
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/piper
+            ~/.cache/huggingface
+          key: mcr-model-build-v1
+          restore-keys: mcr-model-
+      - name: Ambil data proyek dari MCR
+        run: |
+          mkdir -p .mcr
+          jq -n --arg job "$MCR_JOB" --arg token "$MCR_TOKEN" --arg run "$MCR_RUN" '{action:"payload",job:$job,token:$token,run:$run}' \
+            | curl -sS --fail-with-body --retry 3 -X POST "$MCR_API" -H "Content-Type: application/json" --data-binary @- -o "$MCR_PAYLOAD" \
+            || { cat "$MCR_PAYLOAD" 2>/dev/null; exit 1; }
+          echo "MUSE_BASE_URL=$(jq -r '.muse.base_url // ""' "$MCR_PAYLOAD")" >> "$GITHUB_ENV"
+          echo "MUSE_MODEL=$(jq -r '.muse.model // ""' "$MCR_PAYLOAD")" >> "$GITHUB_ENV"
+          jq -r '"Proyek \(.project.code) \(.project.title): \(.scenes|length) scene, rasio \(.project.ratio), target \(.project.target) detik"' "$MCR_PAYLOAD"
+      - name: Build video
+        run: |
+          bash scripts/setup.sh && node skills/build.mjs
+      - name: Kirim video ke MCR
+        run: |
+          test -s "$MCR_OUTPUT" || { echo "::error::Perintah build tidak membuat file $MCR_OUTPUT"; exit 1; }
+          SIZE=$(stat -c %s "$MCR_OUTPUT"); DUR=""; W=""; H=""
+          if command -v ffprobe >/dev/null; then
+            DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$MCR_OUTPUT" || true)
+            WH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0:s=x "$MCR_OUTPUT" || true)
+            W=${WH%x*}; H=${WH#*x}
+          fi
+          UP=$(jq -n --arg job "$MCR_JOB" --arg token "$MCR_TOKEN" --argjson size "$SIZE" '{action:"upload",job:$job,token:$token,size:$size}' \
+            | curl -sS --fail-with-body -X POST "$MCR_API" -H "Content-Type: application/json" --data-binary @-) || { echo "$UP"; exit 1; }
+          curl -sS --fail-with-body --retry 3 -X PUT "$(echo "$UP" | jq -r .url)" -H "Content-Type: video/mp4" --data-binary @"$MCR_OUTPUT" > /dev/null
+          jq -n --arg job "$MCR_JOB" --arg token "$MCR_TOKEN" --arg run "$MCR_RUN" --arg dur "$DUR" --arg w "$W" --arg h "$H" --argjson size "$SIZE" \
+            '{action:"done",ok:true,job:$job,token:$token,run:$run,size:$size,dur:($dur|tonumber? // null),w:($w|tonumber? // null),h:($h|tonumber? // null)}' \
+            | curl -sS --fail-with-body -X POST "$MCR_API" -H "Content-Type: application/json" --data-binary @-
+      - name: Laporkan gagal ke MCR
+        if: failure()
+        run: |
+          jq -n --arg job "$MCR_JOB" --arg token "$MCR_TOKEN" --arg run "$MCR_RUN" '{action:"done",ok:false,job:$job,token:$token,run:$run,err:"Build gagal di GitHub Actions. Buka log run untuk detailnya."}' \
+            | curl -sS -X POST "$MCR_API" -H "Content-Type: application/json" --data-binary @- || true
