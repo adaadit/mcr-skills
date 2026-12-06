@@ -13,7 +13,7 @@ export default async function bedah(p) {
   const info = await probe(file);
   log(`Media: ${info.dur.toFixed(1)} dtk, ${info.w}x${info.h}, suara ${info.audio ? "ada" : "tidak ada"}`);
   const still = !info.video || info.dur < 0.5;
-  const shots = await frames(file, still ? 0 : info.dur, still ? 1 : 8);
+  const shots = await frames(file, still ? 0 : info.dur, still ? 1 : 6, still ? 768 : 384);
 
   let tr = null, st = null;
   if (info.audio && !still) {
