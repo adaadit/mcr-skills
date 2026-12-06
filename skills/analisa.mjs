@@ -1,4 +1,4 @@
-// Analisis bebas gambar, video, dan suara dengan satu pertanyaan atau instruksi (GitHub Models + Whisper, tanpa kunci API).
+// Analisis bebas gambar, video, dan suara dengan satu pertanyaan atau instruksi (GitHub Copilot + Whisper, tanpa kunci API lain).
 // payload {media:[{url}|{link}], question, json?:true}
 // hasil {answer (teks) atau data (JSON), model}
 import { ask, jsonOf } from "../lib/ai.mjs";
