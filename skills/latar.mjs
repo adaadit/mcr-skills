@@ -46,7 +46,9 @@ Balas HANYA JSON dengan kunci judul, sub, poin, cta, badge (bahasa Indonesia, ju
     });
     const o = jsonOf(r.text);
     model = r.model;
-    texts = { judul: String(o.judul || ""), sub: String(o.sub || ""), poin: (Array.isArray(o.poin) ? o.poin : o.poin ? [o.poin] : []).map(String).slice(0, 3), cta: String(o.cta || ""), badge: String(o.badge || "") };
+    // buang kalimat yang menyalin data teknis (rasio, ukuran) atau kata kunci contoh
+    const ok = (s) => { const t = String(s || "").trim(); return t && !/\b(rasio|rasional|ratio|\d+:\d+|piksel|px)\b/i.test(t) ? t : ""; };
+    texts = { judul: ok(o.judul), sub: ok(o.sub), poin: (Array.isArray(o.poin) ? o.poin : o.poin ? [o.poin] : []).map(ok).filter(Boolean).slice(0, 3), cta: ok(o.cta), badge: ok(o.badge) };
     layout = { bg: String(o.bg || "") };
   }
   let bg = String(layout.bg || "").trim() || "clean soft studio background with gentle gradient and subtle decorative shapes";
