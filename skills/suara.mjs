@@ -44,7 +44,7 @@ Balas HANYA objek JSON.`,
   const analisa = {
     nada: clean(a.nada), emosi: clean(a.emosi), kejelasan: clean(a.kejelasan), hook_suara: clean(a.hook_suara),
     jawaban: p.question ? clean(a.jawaban) : "", musik, tempo, hook,
-    saran: (Array.isArray(a.saran) ? a.saran : []).map(clean).filter(Boolean).slice(0, 5),
+    saran: [...new Set((Array.isArray(a.saran) ? a.saran : []).map(clean).filter(Boolean))].slice(0, 5),
   };
   return { transkrip: tr.teks, bahasa: tr.bahasa, segmen: tr.segmen, kecepatan: k, statistik: { dur: info.dur, ...st }, analisa, model: `${r.engine}:${r.model}` };
 }
