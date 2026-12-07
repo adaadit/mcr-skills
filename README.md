@@ -47,7 +47,7 @@ Atur di Settings › Secrets and variables › Actions › **Variables**:
 
 ## Batasan
 
-- **Lebih lambat dan kurang tajam dari AI berbayar.** Model kecil berjalan di CPU runner, jadi satu bedah bisa makan 5 sampai 15 menit, dan analisisnya tidak setajam model besar. Hasilnya tetap bisa diubah tim di MCR.
+- **Lebih lambat dan kurang tajam dari AI berbayar.** Model kecil berjalan di CPU runner, jadi satu bedah sekitar 2 sampai 5 menit di repo publik (4 CPU), dan analisisnya tidak setajam model besar. Hasilnya tetap bisa diubah tim di MCR.
 - **Run pertama lebih lama** karena model diunduh (sekitar 3 GB), setelah itu disimpan di cache Actions.
 - **AI tidak mendengar suara langsung.** Ucapan dibaca lewat transkrip Whisper dan statistik ffmpeg, jadi jenis musik hanya diperkirakan.
 - **Repo publik:** kode dan log run bisa dilihat siapa saja. Log tidak memuat transkrip, isi bedah, atau token MCR, karena token disembunyikan.
