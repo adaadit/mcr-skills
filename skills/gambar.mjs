@@ -30,7 +30,7 @@ export default async function gambar(p) {
   } catch (e) { log("Terjemahan deskripsi gagal, memakai teks asli:", e.message); }
   stop();
   log(`Prompt: ${en}`);
-  const images = await makeImages({ prompt: en, ratio: p.ratio, n: p.n, ref, strength: p.strength, seed: p.seed, upscale: p.upscale });
+  const images = (await makeImages({ prompt: en, ratio: p.ratio, n: p.n, ref, strength: p.strength, seed: p.seed, upscale: p.upscale })).map(({ file: _f, ...x }) => x);
   return { images, prompt_en: en, model: process.env.IMAGE_MODEL || "stabilityai/sd-turbo" };
 }
 
@@ -48,7 +48,7 @@ export async function makeImages({ prompt, ratio, n = 1, ref = "", strength, see
       await sh("ffmpeg", ["-y", "-i", f, "-vf", `scale=${W}:${H}:flags=lanczos,unsharp=5:5:0.6`, src]);
       ww = W; hh = H;
     }
-    images.push({ ...(await upload(src, "image/png")), w: ww, h: hh });
+    images.push({ ...(await upload(src, "image/png")), w: ww, h: hh, file: src });
   }
   return images;
 }
