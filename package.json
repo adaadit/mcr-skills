@@ -8,6 +8,6 @@
   "scripts": {
     "task": "node skills/task.mjs",
     "build": "node skills/build.mjs",
-    "check": "node --check lib/mcr.mjs && node --check lib/ai.mjs && node --check lib/media.mjs && node --check lib/tts.mjs && node --check skills/task.mjs && node --check skills/build.mjs && node --check skills/bedah.mjs && node --check skills/suara.mjs && node --check skills/analisa.mjs && node --check skills/gambar.mjs"
+    "check": "node --check lib/mcr.mjs && node --check lib/ai.mjs && node --check lib/media.mjs && node --check lib/tts.mjs && node --check skills/task.mjs && node --check skills/build.mjs && node --check skills/bedah.mjs && node --check skills/suara.mjs && node --check skills/analisa.mjs && node --check skills/gambar.mjs && node --check skills/latar.mjs"
   }
 }

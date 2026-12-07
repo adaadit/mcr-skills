@@ -12,7 +12,6 @@ const SIZE = { "1:1": [512, 512, 1080, 1080], "4:5": [512, 640, 1080, 1350], "9:
 export default async function gambar(p) {
   const prompt = String(p.prompt || "").trim();
   if (!prompt) throw new Error("Deskripsi gambar kosong.");
-  const [w, h, W, H] = SIZE[p.ratio] || SIZE["1:1"];
   let ref = "";
   if (p.refs?.[0]?.url) ref = (await download(p.refs[0].url, path.join(WORK, "acuan"))).file;
   // sd-turbo hanya paham bahasa Inggris: model AI di runner menerjemahkan dan merapikan deskripsi lebih dulu, lalu dimatikan agar RAM lega
@@ -31,18 +30,25 @@ export default async function gambar(p) {
   } catch (e) { log("Terjemahan deskripsi gagal, memakai teks asli:", e.message); }
   stop();
   log(`Prompt: ${en}`);
-  log(`Membuat ${p.n || 1} gambar ${w}x${h}${ref ? " dari acuan" : ""}`);
-  const { out } = await sh("python3", [path.resolve("py/gambar.py"), JSON.stringify({ prompt: en, out_dir: WORK, n: p.n || 1, w, h, ref, strength: p.strength, seed: p.seed })], { quiet: false });
+  const images = await makeImages({ prompt: en, ratio: p.ratio, n: p.n, ref, strength: p.strength, seed: p.seed, upscale: p.upscale });
+  return { images, prompt_en: en, model: process.env.IMAGE_MODEL || "stabilityai/sd-turbo" };
+}
+
+// dipakai juga skill latar: prompt bahasa Inggris -> gambar PNG diunggah ke MCR -> [{path, type, size, w, h}]
+export async function makeImages({ prompt, ratio, n = 1, ref = "", strength, seed, upscale = true }) {
+  const [w, h, W, H] = SIZE[ratio] || SIZE["1:1"];
+  log(`Membuat ${n} gambar ${w}x${h}${ref ? " dari acuan" : ""}`);
+  const { out } = await sh("python3", [path.resolve("py/gambar.py"), JSON.stringify({ prompt, out_dir: WORK, n, w, h, ref, strength, seed })], { quiet: false });
   const files = JSON.parse(out.slice(out.lastIndexOf("[")));
   const images = [];
   for (const f of files) {
     let src = f, ww = w, hh = h;
-    if (p.upscale !== false) {
+    if (upscale !== false) {
       src = f.replace(/\.png$/, "-besar.png");
       await sh("ffmpeg", ["-y", "-i", f, "-vf", `scale=${W}:${H}:flags=lanczos,unsharp=5:5:0.6`, src]);
       ww = W; hh = H;
     }
     images.push({ ...(await upload(src, "image/png")), w: ww, h: hh });
   }
-  return { images, prompt_en: en, model: process.env.IMAGE_MODEL || "stabilityai/sd-turbo" };
+  return images;
 }

@@ -5,8 +5,9 @@ import bedah from "./bedah.mjs";
 import suara from "./suara.mjs";
 import analisa from "./analisa.mjs";
 import gambar from "./gambar.mjs";
+import latar from "./latar.mjs";
 
-const SKILLS = { bedah, suara, analisa, gambar };
+const SKILLS = { bedah, suara, analisa, gambar, latar };
 
 let p;
 try {

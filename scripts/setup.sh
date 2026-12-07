@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Memasang alat di runner GitHub (ubuntu-latest). Dipanggil workflow mcr-task.yml dan perintah build mcr-build.yml.
 #   bash scripts/setup.sh          -> ffmpeg, espeak-ng, huruf Noto, llama.cpp (AI), Whisper, yt-dlp, Piper
-#   bash scripts/setup.sh gambar   -> ditambah PyTorch CPU dan diffusers untuk membuat gambar
+#   bash scripts/setup.sh gambar   -> ditambah PyTorch CPU dan diffusers untuk membuat gambar (juga untuk "latar")
 # Semua berjalan di runner tanpa API. Program llama.cpp dan model disimpan di ~/.cache (cache Actions).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -19,7 +19,10 @@ fi
 LD_LIBRARY_PATH="$LB:${LD_LIBRARY_PATH:-}" "$LB/llama-server" --version 2>&1 | grep -m1 -i version || true
 python3 -m pip install -q --upgrade pip
 python3 -m pip install -q -r requirements.txt
-if [ "${1:-}" = "gambar" ]; then
+# nama tugas dari argumen, atau dari input workflow_dispatch (workflow lama hanya meneruskan "gambar")
+TASK="${1:-}"
+if [ -z "$TASK" ] && [ -n "${GITHUB_EVENT_PATH:-}" ] && [ -f "$GITHUB_EVENT_PATH" ]; then TASK="$(jq -r '.inputs.task // ""' "$GITHUB_EVENT_PATH")"; fi
+if [ "$TASK" = "gambar" ] || [ "$TASK" = "latar" ]; then
   python3 -m pip install -q -r requirements-gambar.txt
 fi
 ffmpeg -version | head -1
