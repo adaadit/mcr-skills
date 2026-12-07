@@ -63,3 +63,6 @@ Atur di Settings › Secrets and variables › Actions › **Variables**:
   2. Hasil diunggah lewat `action:"upload"` ke link PUT bertanda tangan.
   3. Selesai dilaporkan dengan `action:"done"` berisi `{ok, result | err}`.
 - **Build video (`mcr-build.yml`):** data proyek ada di `$MCR_PAYLOAD`, dan MP4 ditulis ke `$MCR_OUTPUT` (maks 100 MB).
+- File workflow di repo ini harus sama persis dengan templat yang dipasang MCR (`taskYaml()` dan `workflowYaml()` di `supabase/functions/api-keys/index.ts` repo MCR).
+
+Cara kerja MCR secara keseluruhan (mesin AI, Komputer saya, Bedah Konten, dan peran repo ini) ada di `docs/CARA-KERJA.md` di repo `adaadit/marketers-control-room`.
