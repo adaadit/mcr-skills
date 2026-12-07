@@ -18,8 +18,16 @@ export default async function gambar(p) {
   // sd-turbo hanya paham bahasa Inggris: model AI di runner menerjemahkan dan merapikan deskripsi lebih dulu, lalu dimatikan agar RAM lega
   let en = prompt;
   try {
-    const r = await ask({ text: `Rewrite this image description as one concise English prompt for Stable Diffusion (subject, setting, lighting, style, camera). Keep brand and product names as written. Reply with the prompt only, no quotes.\n\n${prompt}`, maxTokens: 160 });
-    en = r.text.replace(/^["'\s]+|["'\s]+$/g, "").split("\n")[0].slice(0, 400) || prompt;
+    // contoh singkat supaya model kecil benar-benar menerjemahkan, bukan mengulang teks Indonesia
+    const r = await ask({
+      system: "You translate Indonesian image descriptions into English Stable Diffusion prompts. Always answer in English only, one line, no quotes, no explanation.",
+      text: `Indonesian: Perempuan muda tersenyum memegang serum di kamar mandi, cahaya alami\nEnglish: young Indonesian woman smiling holding a serum bottle in a bright bathroom, natural window light, photorealistic, soft focus background\n\nIndonesian: ${prompt}\nEnglish:`,
+      maxTokens: 160,
+    });
+    const t = r.text.replace(/^(english:)?["'\s]+|["'\s]+$/gi, "").split("\n")[0].slice(0, 400);
+    const indo = /\b(dan|dengan|di|yang|atas|untuk|cahaya|meja|botol)\b/i;
+    if (t && !indo.test(t)) en = `${t}, high quality, detailed`;
+    else log("Model tidak menerjemahkan, memakai teks asli:", t);
   } catch (e) { log("Terjemahan deskripsi gagal, memakai teks asli:", e.message); }
   stop();
   log(`Prompt: ${en}`);
