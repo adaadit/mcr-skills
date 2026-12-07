@@ -21,9 +21,9 @@ Skill untuk Marketers Control Room (MCR). Semua tugas berjalan di mesin GitHub A
 |---|---|---|
 | `skills/bedah.mjs` | Bedah Konten, Model AI **Repo GitHub** | Menonton video lengkap lewat 8 potongan gambar, transkrip, dan statistik suara, lalu mengisi kolom bedah. |
 | `skills/build.mjs` | AI Studio › Hasil › **Build video di repo** | Video bersuara dari scene proyek: klip atau foto dengan gerak kamera, suara MCR atau Piper, subtitle, teks layar, dan musik yang mengecil saat ada ucapan. |
-| `skills/suara.mjs` | Tugas `suara` | Transkrip dengan waktu, statistik suara, dan penilaian nada, emosi, musik, kejelasan, serta saran. |
-| `skills/analisa.mjs` | Tugas `analisa` | Analisis bebas gambar, video, dan suara dengan satu pertanyaan. |
-| `skills/gambar.mjs` | Tugas `gambar` | Gambar dari teks atau gambar acuan (img2img), lalu diperbesar ke 1080 px. |
+| `skills/suara.mjs` | Kreatif Lab › Lab repo GitHub › **Analisis suara** | Transkrip dengan waktu, statistik suara, dan penilaian nada, emosi, musik, kejelasan, serta saran. |
+| `skills/analisa.mjs` | Kreatif Lab › Lab repo GitHub › **Analisis gambar & video** | Analisis bebas gambar, video, dan suara dengan satu pertanyaan. |
+| `skills/gambar.mjs` | Kreatif Lab › Lab repo GitHub › **Buat gambar** | Gambar dari teks (bahasa Indonesia diterjemahkan dulu di runner) atau gambar acuan (img2img), lalu diperbesar ke 1080 px. |
 
 ## Cara memasang
 
